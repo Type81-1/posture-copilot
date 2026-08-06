@@ -1,0 +1,43 @@
+{
+  "secret": "CHANGE_ME_before_any_shared_deployment",
+  "database_url": "sqlite+aiosqlite:///./data/drone_navigation.db",
+  "frontend_base_url": "http://localhost:5173",
+  "cors_origins": [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+  ],
+  "jwt_lifetime_seconds": 86400,
+  "smtp": {
+    "host": "",
+    "port": 587,
+    "username": "",
+    "password": "",
+    "from": "",
+    "start_tls": true
+  },
+  "oauth": {
+    "google": {
+      "client_id": "",
+      "client_secret": ""
+    }
+  },
+  "synapse": {
+    "base_url": "http://127.0.0.1:8008",
+    "server_name": "localhost",
+    "admin_access_token": ""
+  },
+  "drone": {
+    "telemetry_token": ""
+  },
+  "mediamtx": {
+    "whep_url": "http://127.0.0.1:8889/crazyflie-drone/whep",
+    "streams": [
+      {
+        "id": "crazyflie-drone",
+        "hostname": "crazyflie-drone",
+        "description": "Live video from the Crazyflie drone (ESP32 AI-Deck)",
+        "whep_url": "http://127.0.0.1:8889/crazyflie-drone/whep"
+      }
+    ]
+  }
+}
