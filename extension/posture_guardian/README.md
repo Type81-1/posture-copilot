@@ -9,6 +9,16 @@ Run the dependency-free mock publisher after FastAPI is running:
 python extension/posture_guardian/mock_monitor.py --loop
 ```
 
+Run the complete B4 path without FastAPI or any other team dependency:
+
+```powershell
+python extension/posture_guardian/posture_publisher.py --simulate --local-only --interval 0
+```
+
+Publishing failures are written to `logs/posture_guardian.jsonl` and do not
+terminate the simulation loop. See `B4_INTEGRATION.md` for the frozen B3 input
+and A3/A4 handoff contracts.
+
 Run the rules tests:
 
 ```powershell
