@@ -15,6 +15,8 @@ router = APIRouter(prefix="/posture", tags=["posture"])
 
 class PostureMetrics(BaseModel):
     head_pitch_deg: float | None = None
+    head_height_ratio: float | None = None
+    torso_angle_deg: float | None = None
     person_scale: float | None = None
     landmarks_visible: float | None = Field(default=None, ge=0.0, le=1.0)
 

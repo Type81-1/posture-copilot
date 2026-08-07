@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import time
 
 VALID_STATES = {"normal", "head_down", "too_close", "unknown"}
+VALID_SOURCE_STATUSES = {"live", "replay", "unavailable"}
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,10 @@ class PostureRuleEngine:
         reminder_cooldown_s: float = 30.0,
         minimum_confidence: float = 0.55,
     ) -> None:
+        if abnormal_after_s < 0 or recover_after_s < 0 or reminder_cooldown_s < 0:
+            raise ValueError("timing thresholds must be non-negative")
+        if not 0.0 <= minimum_confidence <= 1.0:
+            raise ValueError("minimum_confidence must be between 0 and 1")
         self.abnormal_after_s = abnormal_after_s
         self.recover_after_s = recover_after_s
         self.reminder_cooldown_s = reminder_cooldown_s
@@ -57,9 +62,17 @@ class PostureRuleEngine:
         now: float | None = None,
     ) -> PostureDecision:
         current = time.monotonic() if now is None else now
-        confidence = max(0.0, min(1.0, float(confidence)))
+        try:
+            confidence = float(confidence)
+        except (TypeError, ValueError):
+            confidence = 0.0
+        if confidence != confidence:  # NaN is not a usable model confidence.
+            confidence = 0.0
+        confidence = max(0.0, min(1.0, confidence))
         metrics = dict(metrics or {})
 
+        if source_status not in VALID_SOURCE_STATUSES:
+            source_status = "unavailable"
         if raw_state not in VALID_STATES:
             raw_state = "unknown"
         if confidence < self.minimum_confidence or source_status == "unavailable":

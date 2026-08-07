@@ -35,6 +35,10 @@ const videoFailed = ref(false);
 const primaryStream = computed(() => streams.value[0] || null);
 const postureState = computed(() => serviceStatus.value?.posture?.state || 'unknown');
 const postureConfidence = computed(() => serviceStatus.value?.posture?.confidence ?? null);
+const fallEvent = computed(() => serviceStatus.value?.recognition?.fall || null);
+const fallState = computed(() => fallEvent.value?.state || 'unknown');
+const signEvent = computed(() => serviceStatus.value?.recognition?.sign_language || null);
+const signState = computed(() => signEvent.value?.state || 'unknown');
 const missionState = computed(() => serviceStatus.value?.mission?.state || 'IDLE');
 const missionProgress = computed(() => {
   const value = Number(serviceStatus.value?.mission?.progress || 0);
@@ -255,23 +259,50 @@ onUnmounted(() => {
           <section class="guardian-section">
             <div class="section-heading telemetry-heading">
               <div>
-                <p class="section-label">{{ t('copilotview.posture_guardian') }}</p>
-                <h2>{{ t(`copilotview.posture_${postureState}`) }}</h2>
+                <p class="section-label">{{ t('copilotview.human_recognition') }}</p>
+                <h2>{{ t('copilotview.recognition_overview') }}</h2>
               </div>
               <span
                 class="link-dot"
-                :class="{ 'link-dot--on': postureState === 'normal' }"
+                :class="{ 'link-dot--on': serviceStatus !== null }"
               />
             </div>
-            <dl class="link-grid">
-              <div>
-                <dt>{{ t('copilotview.confidence') }}</dt>
-                <dd>{{ postureConfidence === null ? '--' : `${Math.round(postureConfidence * 100)}%` }}</dd>
-              </div>
-              <div>
-                <dt>{{ t('copilotview.duration') }}</dt>
-                <dd>{{ formatValue(serviceStatus?.posture?.duration_s, 1, ' s') }}</dd>
-              </div>
+            <div class="recognition-grid">
+              <article class="recognition-card" :class="{ 'recognition-card--ok': postureState === 'normal' }">
+                <div class="recognition-card__heading">
+                  <span>{{ t('copilotview.posture_guardian') }}</span>
+                  <strong>{{ postureConfidence === null ? '--' : `${Math.round(postureConfidence * 100)}%` }}</strong>
+                </div>
+                <p>{{ t(`copilotview.posture_${postureState}`) }}</p>
+                <small>{{ t('copilotview.duration') }} {{ formatValue(serviceStatus?.posture?.duration_s, 1, ' s') }}</small>
+              </article>
+
+              <article
+                class="recognition-card"
+                :class="{
+                  'recognition-card--ok': fallState === 'upright',
+                  'recognition-card--alert': fallEvent?.requires_attention,
+                }"
+              >
+                <div class="recognition-card__heading">
+                  <span>{{ t('copilotview.fall_detection') }}</span>
+                  <strong>{{ fallEvent?.confidence === undefined ? '--' : `${Math.round(fallEvent.confidence * 100)}%` }}</strong>
+                </div>
+                <p>{{ t(`copilotview.fall_${fallState}`) }}</p>
+                <small>{{ t('copilotview.duration') }} {{ formatValue(fallEvent?.duration_s, 1, ' s') }}</small>
+              </article>
+
+              <article class="recognition-card" :class="{ 'recognition-card--ok': signState === 'recognized' }">
+                <div class="recognition-card__heading">
+                  <span>{{ t('copilotview.sign_language') }}</span>
+                  <strong>{{ signEvent?.confidence === undefined ? '--' : `${Math.round(signEvent.confidence * 100)}%` }}</strong>
+                </div>
+                <p>{{ signEvent?.translated_text || t(`copilotview.sign_${signState}`) }}</p>
+                <small>{{ signEvent?.gesture || t('copilotview.no_gesture') }}</small>
+              </article>
+            </div>
+
+            <dl class="link-grid mission-grid">
               <div>
                 <dt>{{ t('copilotview.mission') }}</dt>
                 <dd>{{ missionState }}</dd>
@@ -626,6 +657,69 @@ h2 {
   border-radius: 3px;
 }
 
+.recognition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.recognition-card {
+  min-width: 0;
+  min-height: 104px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #dfe4e8;
+  border-radius: 6px;
+  background: #f8f9fa;
+}
+
+.recognition-card--ok {
+  border-color: #9ccbb0;
+  background: #f1f8f4;
+}
+
+.recognition-card--alert {
+  border-color: #dc999e;
+  background: #fff4f4;
+}
+
+.recognition-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #68727c;
+  font-size: 0.68rem;
+}
+
+.recognition-card__heading strong {
+  color: #3b4650;
+  font-variant-numeric: tabular-nums;
+}
+
+.recognition-card p {
+  margin-top: 10px;
+  min-height: 2.5em;
+  color: #202832;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.recognition-card small {
+  display: block;
+  margin-top: 6px;
+  color: #737d87;
+  font-size: 0.66rem;
+  overflow-wrap: anywhere;
+}
+
+.mission-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .mission-progress span {
   display: block;
   height: 100%;
@@ -781,6 +875,10 @@ dd {
   .telemetry-groups {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .recognition-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

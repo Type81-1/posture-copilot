@@ -25,6 +25,8 @@ from .matrix_auth import router as matrix_router
 from .mission import reset_mission
 from .mission import router as mission_router
 from .posture import router as posture_router
+from .recognition import reset_recognition
+from .recognition import router as recognition_router
 from .schemas import UserCreate, UserRead, UserUpdate
 from .settings import router as settings_router
 from .stream import router as stream_router
@@ -38,6 +40,7 @@ logging.basicConfig(level=logging.INFO)
 async def lifespan(app: FastAPI):
     reset_copilot_gate()
     reset_mission()
+    reset_recognition()
     # Create tables on startup (fine for v1; Alembic when the schema evolves).
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -119,6 +122,7 @@ app.include_router(copilot_router, prefix="/api")
 
 # --- Posture Guardian: posture events and dry-run observation missions -------
 app.include_router(posture_router, prefix="/api")
+app.include_router(recognition_router, prefix="/api")
 app.include_router(mission_router, prefix="/api")
 
 

@@ -92,7 +92,7 @@ async def set_gate(update: GateUpdate) -> dict:
 async def get_status() -> dict:
     # Local imports avoid coupling the base command modules to the optional
     # Posture Guardian feature during application startup.
-    from . import mission, posture
+    from . import mission, posture, recognition
 
     return {
         "gate": _gate_payload(),
@@ -103,6 +103,7 @@ async def get_status() -> dict:
         "telemetry": telemetry.snapshot(),
         "mission": mission.snapshot(),
         "posture": posture.snapshot(),
+        "recognition": recognition.snapshot(),
         "streams": _stream_catalog(),
     }
 

@@ -78,6 +78,9 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="operation", required=True)
     subparsers.add_parser("status", help="show gate, link, telemetry and stream status")
     subparsers.add_parser("posture", help="show the latest Posture Guardian event")
+    subparsers.add_parser("fall", help="show the latest fall-detection event")
+    subparsers.add_parser("sign-language", help="show the latest translated gesture")
+    subparsers.add_parser("recognition", help="show all non-posture recognition events")
 
     mission = subparsers.add_parser("mission", help="control a high-level observation mission")
     mission.add_argument(
@@ -111,6 +114,12 @@ def main() -> int:
             result = _request("copilot/status")
         elif args.operation == "posture":
             result = _request("posture/current")
+        elif args.operation == "fall":
+            result = _request("recognition/fall/current")
+        elif args.operation == "sign-language":
+            result = _request("recognition/sign-language/current")
+        elif args.operation == "recognition":
+            result = _request("recognition/current")
         elif args.operation == "mission":
             result = _request(
                 "copilot/mission",
